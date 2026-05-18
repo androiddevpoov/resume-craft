@@ -320,18 +320,21 @@ function EmptyState({ text }: { text: string }) {
 /* ============== Experience ============== */
 function ExperienceForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: items } = await supabase.from("resume_experience").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, experience: (items ?? []) as any });
   };
   const add = async () => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_experience").insert({ resume_id: data.resume.id, sort_order: data.experience.length, bullets: [] });
     reload();
   };
   const update = async (id: string, patch: any) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_experience").update(patch).eq("id", id);
     setData({ ...data, experience: data.experience.map((e) => e.id === id ? { ...e, ...patch } : e) });
   };
-  const remove = async (id: string) => { await supabase.from("resume_experience").delete().eq("id", id); reload(); };
+  const remove = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_experience").delete().eq("id", id); reload(); };
 
   return (
     <div className="space-y-4">
@@ -367,18 +370,21 @@ function ExperienceForm({ data, setData }: { data: FullResume; setData: (d: Full
 /* ============== Projects ============== */
 function ProjectsForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: items } = await supabase.from("resume_projects").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, projects: (items ?? []) as any });
   };
   const add = async () => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_projects").insert({ resume_id: data.resume.id, sort_order: data.projects.length, bullets: [] });
     reload();
   };
   const update = async (id: string, patch: any) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_projects").update(patch).eq("id", id);
     setData({ ...data, projects: data.projects.map((e) => e.id === id ? { ...e, ...patch } : e) });
   };
-  const remove = async (id: string) => { await supabase.from("resume_projects").delete().eq("id", id); reload(); };
+  const remove = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_projects").delete().eq("id", id); reload(); };
 
   return (
     <div className="space-y-4">
@@ -412,18 +418,21 @@ function ProjectsForm({ data, setData }: { data: FullResume; setData: (d: FullRe
 /* ============== Achievements ============== */
 function AchievementsForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: items } = await supabase.from("resume_achievements").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, achievements: (items ?? []) as any });
   };
   const add = async () => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_achievements").insert({ resume_id: data.resume.id, sort_order: data.achievements.length, bullets: [] });
     reload();
   };
   const update = async (id: string, patch: any) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_achievements").update(patch).eq("id", id);
     setData({ ...data, achievements: data.achievements.map((e) => e.id === id ? { ...e, ...patch } : e) });
   };
-  const remove = async (id: string) => { await supabase.from("resume_achievements").delete().eq("id", id); reload(); };
+  const remove = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_achievements").delete().eq("id", id); reload(); };
 
   return (
     <div className="space-y-4">
@@ -452,18 +461,21 @@ function AchievementsForm({ data, setData }: { data: FullResume; setData: (d: Fu
 /* ============== Education ============== */
 function EducationForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: items } = await supabase.from("resume_education").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, education: (items ?? []) as any });
   };
   const add = async () => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_education").insert({ resume_id: data.resume.id, sort_order: data.education.length });
     reload();
   };
   const update = async (id: string, patch: any) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_education").update(patch).eq("id", id);
     setData({ ...data, education: data.education.map((e) => e.id === id ? { ...e, ...patch } : e) });
   };
-  const remove = async (id: string) => { await supabase.from("resume_education").delete().eq("id", id); reload(); };
+  const remove = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_education").delete().eq("id", id); reload(); };
 
   return (
     <div className="space-y-4">
