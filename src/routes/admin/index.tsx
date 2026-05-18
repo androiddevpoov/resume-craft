@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useRequireAdmin } from "@/lib/auth";
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabaseClient } from "@/lib/browser-supabase";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Users } from "lucide-react";
@@ -16,6 +16,7 @@ function AdminDashboard() {
   useEffect(() => {
     if (!isAdmin) return;
     (async () => {
+      const supabase = await getSupabaseClient();
       const since = new Date(); since.setHours(0, 0, 0, 0);
       const [u, r, e] = await Promise.all([
         supabase.from("profiles").select("*", { count: "exact", head: true }),
