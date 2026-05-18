@@ -5,7 +5,7 @@ import {
   User, FileText, Wrench, Briefcase, FolderGit2, Trophy, GraduationCap,
   Plus, Trash2, Download, Eye, LogOut, ArrowLeft, CheckCircle2, Circle,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabaseClient } from "@/lib/browser-supabase";
 import { useRequireAuth } from "@/lib/auth";
 import { loadFullResume, atsChecks, type FullResume } from "@/lib/resume";
 import { SAMPLE } from "@/lib/sample";
@@ -178,8 +178,10 @@ function ATSPanel({ data }: { data: FullResume }) {
 function PersonalForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const [p, setP] = useState(data.profile);
   useDebouncedEffect(() => {
-    supabase.from("profiles").upsert(p as any).then(({ error }) => {
-      if (error) toast.error("Save failed"); else { setData({ ...data, profile: p }); toast.success("Saved", { duration: 1200 }); }
+    getSupabaseClient().then((supabase) => {
+      supabase.from("profiles").upsert(p as any).then(({ error }) => {
+        if (error) toast.error("Save failed"); else { setData({ ...data, profile: p }); toast.success("Saved", { duration: 1200 }); }
+      });
     });
   }, [p], 1000);
 
@@ -210,9 +212,11 @@ function PersonalForm({ data, setData }: { data: FullResume; setData: (d: FullRe
 function SummaryForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const [s, setS] = useState(data.resume.summary ?? "");
   useDebouncedEffect(() => {
-    supabase.from("resumes").update({ summary: s }).eq("id", data.resume.id).then(({ error }) => {
-      if (error) toast.error("Save failed");
-      else { setData({ ...data, resume: { ...data.resume, summary: s } }); toast.success("Saved", { duration: 1200 }); }
+    getSupabaseClient().then((supabase) => {
+      supabase.from("resumes").update({ summary: s }).eq("id", data.resume.id).then(({ error }) => {
+        if (error) toast.error("Save failed");
+        else { setData({ ...data, resume: { ...data.resume, summary: s } }); toast.success("Saved", { duration: 1200 }); }
+      });
     });
   }, [s]);
   return (
@@ -235,25 +239,29 @@ function SkillsForm({ data, setData }: { data: FullResume; setData: (d: FullResu
   const [newCat, setNewCat] = useState("");
 
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: skills } = await supabase.from("resume_skills").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, skills: (skills ?? []) as any });
   };
 
   const addCategory = async () => {
     if (!newCat.trim()) return;
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_skills").insert({ resume_id: data.resume.id, category: newCat.trim(), skill_name: "New Skill", sort_order: data.skills.length });
     setNewCat(""); reload();
   };
   const addSkill = async (cat: string) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_skills").insert({ resume_id: data.resume.id, category: cat, skill_name: "Skill", sort_order: data.skills.length });
     reload();
   };
   const updateSkill = async (id: string, skill_name: string) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_skills").update({ skill_name }).eq("id", id);
     setData({ ...data, skills: data.skills.map((s) => s.id === id ? { ...s, skill_name } : s) });
   };
-  const removeSkill = async (id: string) => { await supabase.from("resume_skills").delete().eq("id", id); reload(); };
-  const removeCategory = async (cat: string) => { await supabase.from("resume_skills").delete().eq("resume_id", data.resume.id).eq("category", cat); reload(); };
+  const removeSkill = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_skills").delete().eq("id", id); reload(); };
+  const removeCategory = async (cat: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_skills").delete().eq("resume_id", data.resume.id).eq("category", cat); reload(); };
 
   return (
     <div className="space-y-4">
