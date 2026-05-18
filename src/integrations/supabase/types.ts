@@ -14,16 +14,364 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          github_url: string | null
+          id: string
+          last_active_at: string | null
+          linkedin_url: string | null
+          location: string | null
+          phone: string | null
+          portfolio_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          github_url?: string | null
+          id: string
+          last_active_at?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          phone?: string | null
+          portfolio_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          github_url?: string | null
+          id?: string
+          last_active_at?: string | null
+          linkedin_url?: string | null
+          location?: string | null
+          phone?: string | null
+          portfolio_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      resume_achievements: {
+        Row: {
+          bullets: string[]
+          created_at: string
+          date: string | null
+          id: string
+          link_url: string | null
+          resume_id: string
+          sort_order: number
+          title: string | null
+        }
+        Insert: {
+          bullets?: string[]
+          created_at?: string
+          date?: string | null
+          id?: string
+          link_url?: string | null
+          resume_id: string
+          sort_order?: number
+          title?: string | null
+        }
+        Update: {
+          bullets?: string[]
+          created_at?: string
+          date?: string | null
+          id?: string
+          link_url?: string | null
+          resume_id?: string
+          sort_order?: number
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_achievements_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resume_education: {
+        Row: {
+          created_at: string
+          degree: string | null
+          end_year: string | null
+          field: string | null
+          id: string
+          institution: string | null
+          location: string | null
+          resume_id: string
+          sort_order: number
+          start_year: string | null
+        }
+        Insert: {
+          created_at?: string
+          degree?: string | null
+          end_year?: string | null
+          field?: string | null
+          id?: string
+          institution?: string | null
+          location?: string | null
+          resume_id: string
+          sort_order?: number
+          start_year?: string | null
+        }
+        Update: {
+          created_at?: string
+          degree?: string | null
+          end_year?: string | null
+          field?: string | null
+          id?: string
+          institution?: string | null
+          location?: string | null
+          resume_id?: string
+          sort_order?: number
+          start_year?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_education_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resume_experience: {
+        Row: {
+          bullets: string[]
+          company: string | null
+          created_at: string
+          end_date: string | null
+          id: string
+          is_current: boolean
+          location: string | null
+          resume_id: string
+          role: string | null
+          sort_order: number
+          start_date: string | null
+        }
+        Insert: {
+          bullets?: string[]
+          company?: string | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          location?: string | null
+          resume_id: string
+          role?: string | null
+          sort_order?: number
+          start_date?: string | null
+        }
+        Update: {
+          bullets?: string[]
+          company?: string | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          location?: string | null
+          resume_id?: string
+          role?: string | null
+          sort_order?: number
+          start_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_experience_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resume_exports: {
+        Row: {
+          created_at: string
+          id: string
+          resume_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          resume_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          resume_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_exports_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resume_projects: {
+        Row: {
+          bullets: string[]
+          created_at: string
+          end_date: string | null
+          id: string
+          is_current: boolean
+          name: string | null
+          resume_id: string
+          sort_order: number
+          start_date: string | null
+          tech_stack: string | null
+        }
+        Insert: {
+          bullets?: string[]
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          name?: string | null
+          resume_id: string
+          sort_order?: number
+          start_date?: string | null
+          tech_stack?: string | null
+        }
+        Update: {
+          bullets?: string[]
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_current?: boolean
+          name?: string | null
+          resume_id?: string
+          sort_order?: number
+          start_date?: string | null
+          tech_stack?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_projects_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resume_skills: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          resume_id: string
+          skill_name: string
+          sort_order: number
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          resume_id: string
+          skill_name: string
+          sort_order?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          resume_id?: string
+          skill_name?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_skills_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resumes: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          summary: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      owns_resume: { Args: { _resume_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +498,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
