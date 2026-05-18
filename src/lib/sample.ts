@@ -1,0 +1,22 @@
+export const SAMPLE = {
+  full_name: "Poovarasan J",
+  phone: "+91 98765 43210",
+  email: "poovarasan@example.com",
+  linkedin_url: "linkedin.com/in/poovarasan",
+  github_url: "github.com/poovarasan",
+  portfolio_url: "poovarasan.dev",
+  location: "Chennai, India",
+  summary:
+    "Mobile Application Developer with 5+ years of experience building scalable Android and cross-platform apps for 1M+ users. Expert in Kotlin, Jetpack Compose, and React Native with a strong focus on clean architecture, performance, and DX.",
+  skills_category: "e.g. Mobile Development",
+  skill: "e.g. Kotlin",
+  company: "e.g. Acme Inc.",
+  role: "e.g. Senior Mobile Engineer",
+  bullet: "Built X for Y users, improving Z by N%",
+  project: "e.g. Realtime Chat App",
+  tech: "Kotlin, Jetpack Compose, Firebase",
+  achievement: "e.g. Google Developer Expert — Android",
+  institution: "e.g. Anna University",
+  degree: "B.E.",
+  field: "Computer Science",
+};
