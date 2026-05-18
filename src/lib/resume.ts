@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabaseClient } from "@/lib/browser-supabase";
 
 export type Profile = {
   id: string;
@@ -40,7 +40,7 @@ export type FullResume = {
   education: Education[];
 };
 
-export async function getOrCreateActiveResume(userId: string): Promise<Resume> {
+async function getOrCreateActiveResumeWithClient(userId: string, supabase: Awaited<ReturnType<typeof getSupabaseClient>>): Promise<Resume> {
   const { data } = await supabase.from("resumes").select("*").eq("user_id", userId).order("created_at").limit(1);
   if (data && data.length > 0) return data[0] as Resume;
   const { data: created, error } = await supabase
@@ -52,10 +52,16 @@ export async function getOrCreateActiveResume(userId: string): Promise<Resume> {
   return created as Resume;
 }
 
+export async function getOrCreateActiveResume(userId: string): Promise<Resume> {
+  const supabase = await getSupabaseClient();
+  return getOrCreateActiveResumeWithClient(userId, supabase);
+}
+
 export async function loadFullResume(userId: string): Promise<FullResume> {
+  const supabase = await getSupabaseClient();
   const [{ data: profile }, resume] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-    getOrCreateActiveResume(userId),
+    getOrCreateActiveResumeWithClient(userId, supabase),
   ]);
   const [skills, experience, projects, achievements, education] = await Promise.all([
     supabase.from("resume_skills").select("*").eq("resume_id", resume.id).order("sort_order"),
@@ -76,6 +82,7 @@ export async function loadFullResume(userId: string): Promise<FullResume> {
 }
 
 export async function loadFullResumeById(resumeId: string): Promise<FullResume | null> {
+  const supabase = await getSupabaseClient();
   const { data: resume } = await supabase.from("resumes").select("*").eq("id", resumeId).maybeSingle();
   if (!resume) return null;
   const [{ data: profile }, skills, experience, projects, achievements, education] = await Promise.all([

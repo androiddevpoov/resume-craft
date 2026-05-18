@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useRequireAdmin } from "@/lib/auth";
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabaseClient } from "@/lib/browser-supabase";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Eye } from "lucide-react";
@@ -23,6 +23,7 @@ function UsersPage() {
   useEffect(() => {
     if (!isAdmin) return;
     (async () => {
+      const supabase = await getSupabaseClient();
       const { data: profiles } = await supabase.from("profiles").select("id,full_name,email,created_at,last_active_at").order("created_at", { ascending: false });
       const { data: resumes } = await supabase.from("resumes").select("id,user_id");
       const map = new Map((resumes ?? []).map((r) => [r.user_id, r.id]));

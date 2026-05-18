@@ -5,7 +5,7 @@ import {
   User, FileText, Wrench, Briefcase, FolderGit2, Trophy, GraduationCap,
   Plus, Trash2, Download, Eye, LogOut, ArrowLeft, CheckCircle2, Circle,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { getSupabaseClient } from "@/lib/browser-supabase";
 import { useRequireAuth } from "@/lib/auth";
 import { loadFullResume, atsChecks, type FullResume } from "@/lib/resume";
 import { SAMPLE } from "@/lib/sample";
@@ -178,8 +178,10 @@ function ATSPanel({ data }: { data: FullResume }) {
 function PersonalForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const [p, setP] = useState(data.profile);
   useDebouncedEffect(() => {
-    supabase.from("profiles").upsert(p as any).then(({ error }) => {
-      if (error) toast.error("Save failed"); else { setData({ ...data, profile: p }); toast.success("Saved", { duration: 1200 }); }
+    getSupabaseClient().then((supabase) => {
+      supabase.from("profiles").upsert(p as any).then(({ error }) => {
+        if (error) toast.error("Save failed"); else { setData({ ...data, profile: p }); toast.success("Saved", { duration: 1200 }); }
+      });
     });
   }, [p], 1000);
 
@@ -210,9 +212,11 @@ function PersonalForm({ data, setData }: { data: FullResume; setData: (d: FullRe
 function SummaryForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const [s, setS] = useState(data.resume.summary ?? "");
   useDebouncedEffect(() => {
-    supabase.from("resumes").update({ summary: s }).eq("id", data.resume.id).then(({ error }) => {
-      if (error) toast.error("Save failed");
-      else { setData({ ...data, resume: { ...data.resume, summary: s } }); toast.success("Saved", { duration: 1200 }); }
+    getSupabaseClient().then((supabase) => {
+      supabase.from("resumes").update({ summary: s }).eq("id", data.resume.id).then(({ error }) => {
+        if (error) toast.error("Save failed");
+        else { setData({ ...data, resume: { ...data.resume, summary: s } }); toast.success("Saved", { duration: 1200 }); }
+      });
     });
   }, [s]);
   return (
@@ -235,25 +239,29 @@ function SkillsForm({ data, setData }: { data: FullResume; setData: (d: FullResu
   const [newCat, setNewCat] = useState("");
 
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: skills } = await supabase.from("resume_skills").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, skills: (skills ?? []) as any });
   };
 
   const addCategory = async () => {
     if (!newCat.trim()) return;
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_skills").insert({ resume_id: data.resume.id, category: newCat.trim(), skill_name: "New Skill", sort_order: data.skills.length });
     setNewCat(""); reload();
   };
   const addSkill = async (cat: string) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_skills").insert({ resume_id: data.resume.id, category: cat, skill_name: "Skill", sort_order: data.skills.length });
     reload();
   };
   const updateSkill = async (id: string, skill_name: string) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_skills").update({ skill_name }).eq("id", id);
     setData({ ...data, skills: data.skills.map((s) => s.id === id ? { ...s, skill_name } : s) });
   };
-  const removeSkill = async (id: string) => { await supabase.from("resume_skills").delete().eq("id", id); reload(); };
-  const removeCategory = async (cat: string) => { await supabase.from("resume_skills").delete().eq("resume_id", data.resume.id).eq("category", cat); reload(); };
+  const removeSkill = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_skills").delete().eq("id", id); reload(); };
+  const removeCategory = async (cat: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_skills").delete().eq("resume_id", data.resume.id).eq("category", cat); reload(); };
 
   return (
     <div className="space-y-4">
@@ -312,18 +320,21 @@ function EmptyState({ text }: { text: string }) {
 /* ============== Experience ============== */
 function ExperienceForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: items } = await supabase.from("resume_experience").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, experience: (items ?? []) as any });
   };
   const add = async () => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_experience").insert({ resume_id: data.resume.id, sort_order: data.experience.length, bullets: [] });
     reload();
   };
   const update = async (id: string, patch: any) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_experience").update(patch).eq("id", id);
     setData({ ...data, experience: data.experience.map((e) => e.id === id ? { ...e, ...patch } : e) });
   };
-  const remove = async (id: string) => { await supabase.from("resume_experience").delete().eq("id", id); reload(); };
+  const remove = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_experience").delete().eq("id", id); reload(); };
 
   return (
     <div className="space-y-4">
@@ -359,18 +370,21 @@ function ExperienceForm({ data, setData }: { data: FullResume; setData: (d: Full
 /* ============== Projects ============== */
 function ProjectsForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: items } = await supabase.from("resume_projects").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, projects: (items ?? []) as any });
   };
   const add = async () => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_projects").insert({ resume_id: data.resume.id, sort_order: data.projects.length, bullets: [] });
     reload();
   };
   const update = async (id: string, patch: any) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_projects").update(patch).eq("id", id);
     setData({ ...data, projects: data.projects.map((e) => e.id === id ? { ...e, ...patch } : e) });
   };
-  const remove = async (id: string) => { await supabase.from("resume_projects").delete().eq("id", id); reload(); };
+  const remove = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_projects").delete().eq("id", id); reload(); };
 
   return (
     <div className="space-y-4">
@@ -404,18 +418,21 @@ function ProjectsForm({ data, setData }: { data: FullResume; setData: (d: FullRe
 /* ============== Achievements ============== */
 function AchievementsForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: items } = await supabase.from("resume_achievements").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, achievements: (items ?? []) as any });
   };
   const add = async () => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_achievements").insert({ resume_id: data.resume.id, sort_order: data.achievements.length, bullets: [] });
     reload();
   };
   const update = async (id: string, patch: any) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_achievements").update(patch).eq("id", id);
     setData({ ...data, achievements: data.achievements.map((e) => e.id === id ? { ...e, ...patch } : e) });
   };
-  const remove = async (id: string) => { await supabase.from("resume_achievements").delete().eq("id", id); reload(); };
+  const remove = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_achievements").delete().eq("id", id); reload(); };
 
   return (
     <div className="space-y-4">
@@ -444,18 +461,21 @@ function AchievementsForm({ data, setData }: { data: FullResume; setData: (d: Fu
 /* ============== Education ============== */
 function EducationForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const reload = async () => {
+    const supabase = await getSupabaseClient();
     const { data: items } = await supabase.from("resume_education").select("*").eq("resume_id", data.resume.id).order("sort_order");
     setData({ ...data, education: (items ?? []) as any });
   };
   const add = async () => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_education").insert({ resume_id: data.resume.id, sort_order: data.education.length });
     reload();
   };
   const update = async (id: string, patch: any) => {
+    const supabase = await getSupabaseClient();
     await supabase.from("resume_education").update(patch).eq("id", id);
     setData({ ...data, education: data.education.map((e) => e.id === id ? { ...e, ...patch } : e) });
   };
-  const remove = async (id: string) => { await supabase.from("resume_education").delete().eq("id", id); reload(); };
+  const remove = async (id: string) => { const supabase = await getSupabaseClient(); await supabase.from("resume_education").delete().eq("id", id); reload(); };
 
   return (
     <div className="space-y-4">
