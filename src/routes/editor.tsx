@@ -178,7 +178,7 @@ function ATSPanel({ data }: { data: FullResume }) {
 function PersonalForm({ data, setData }: { data: FullResume; setData: (d: FullResume) => void }) {
   const [p, setP] = useState(data.profile);
   useDebouncedEffect(() => {
-    supabase.from("profiles").upsert({ ...p, id: p.id }).then(({ error }) => {
+    supabase.from("profiles").upsert(p as any).then(({ error }) => {
       if (error) toast.error("Save failed"); else { setData({ ...data, profile: p }); toast.success("Saved", { duration: 1200 }); }
     });
   }, [p], 1000);
