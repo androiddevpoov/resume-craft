@@ -37,8 +37,8 @@ export async function exportResumePdf(
   options?: ExportOptions,
 ) {
   const restorers =
-    options?.mask && options.companyToMask
-      ? applyMask(el, options.companyToMask, options.maskLabel || "[Confidential]")
+    options?.mask
+      ? applyMask(el, options.companyToMask || "", options.maskLabel || "[Confidential]")
       : [];
 
   try {
