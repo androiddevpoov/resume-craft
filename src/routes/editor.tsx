@@ -136,6 +136,20 @@ function EditorPage() {
           </div>
         </aside>
       </div>
+
+      <ExportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        companySuggestions={data.experience.map((e) => e.company || "").filter(Boolean)}
+        defaultCompany={data.experience[0]?.company || ""}
+        onSubmit={async (opts) => {
+          if (!previewRef.current) return;
+          toast.promise(
+            exportResumePdf(previewRef.current, data.profile.full_name || "Resume", data.resume.id, user.id, opts),
+            { loading: "Generating PDF...", success: "Resume downloaded", error: "Export failed" }
+          );
+        }}
+      />
     </div>
   );
 }
