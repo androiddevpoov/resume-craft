@@ -52,6 +52,7 @@ function EditorPage() {
   const [data, setData] = useState<FullResume | null>(null);
   const [section, setSection] = useState<SectionId>("personal");
   const previewRef = useRef<HTMLDivElement>(null);
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
