@@ -11,6 +11,7 @@ import { loadFullResume, atsChecks, type FullResume } from "@/lib/resume";
 import { SAMPLE } from "@/lib/sample";
 import { ResumePreview } from "@/components/ResumePreview";
 import { exportResumePdf } from "@/lib/pdf";
+import { ExportDialog } from "@/components/ExportDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,6 +52,7 @@ function EditorPage() {
   const [data, setData] = useState<FullResume | null>(null);
   const [section, setSection] = useState<SectionId>("personal");
   const previewRef = useRef<HTMLDivElement>(null);
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -73,13 +75,7 @@ function EditorPage() {
             <Link to="/preview">
               <Button variant="outline" size="sm"><Eye className="h-4 w-4 mr-1" /> Preview</Button>
             </Link>
-            <Button size="sm" onClick={async () => {
-              if (!previewRef.current) return;
-              toast.promise(
-                exportResumePdf(previewRef.current, data.profile.full_name || "Resume", data.resume.id, user.id),
-                { loading: "Generating PDF...", success: "Resume downloaded", error: "Export failed" }
-              );
-            }}>
+            <Button size="sm" onClick={() => setExportOpen(true)}>
               <Download className="h-4 w-4 mr-1" /> Export PDF
             </Button>
             <Button variant="ghost" size="sm" onClick={async () => { await signOut(); navigate({ to: "/auth" }); }}>
@@ -140,6 +136,20 @@ function EditorPage() {
           </div>
         </aside>
       </div>
+
+      <ExportDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        companySuggestions={data.experience.map((e) => e.company || "").filter(Boolean)}
+        defaultCompany={data.experience[0]?.company || ""}
+        onSubmit={async (opts) => {
+          if (!previewRef.current) return;
+          toast.promise(
+            exportResumePdf(previewRef.current, data.profile.full_name || "Resume", data.resume.id, user.id, opts),
+            { loading: "Generating PDF...", success: "Resume downloaded", error: "Export failed" }
+          );
+        }}
+      />
     </div>
   );
 }

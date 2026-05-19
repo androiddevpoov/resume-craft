@@ -3,20 +3,19 @@ import { forwardRef } from "react";
 
 type Props = { data: FullResume };
 
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="mt-4">
-    <h2 className="text-[11pt] font-bold uppercase tracking-wider text-black">{title}</h2>
-    <hr className="border-t border-black/70 mb-2" />
-    <div className="text-[10pt] leading-snug text-black space-y-2">{children}</div>
-  </section>
-);
-
 const fmtRange = (s?: string | null, e?: string | null, current?: boolean) => {
   const start = s || "";
   const end = current ? "Present" : e || "";
   if (!start && !end) return "";
   return `${start}${start && end ? " – " : ""}${end}`;
 };
+
+const SectionHeader = ({ title }: { title: string }) => (
+  <div data-pdf-block className="mt-4">
+    <h2 className="text-[11pt] font-bold uppercase tracking-wider text-black">{title}</h2>
+    <hr className="border-t border-black/70 mb-2" />
+  </div>
+);
 
 export const ResumePreview = forwardRef<HTMLDivElement, Props>(({ data }, ref) => {
   const { profile, resume, skills, experience, projects, achievements, education } = data;
@@ -26,9 +25,7 @@ export const ResumePreview = forwardRef<HTMLDivElement, Props>(({ data }, ref) =
     return acc;
   }, {});
 
-  const contactParts = [
-    profile.phone, profile.email, profile.linkedin_url,
-  ].filter(Boolean);
+  const contactParts = [profile.phone, profile.email, profile.linkedin_url].filter(Boolean);
   const secondaryParts = [profile.github_url, profile.portfolio_url, profile.location].filter(Boolean);
 
   return (
@@ -44,42 +41,50 @@ export const ResumePreview = forwardRef<HTMLDivElement, Props>(({ data }, ref) =
         color: "#000",
       }}
     >
-      <header className="text-center">
+      <header data-pdf-block className="text-center">
         <h1 className="font-bold" style={{ fontSize: "20pt", letterSpacing: "0.5px" }}>
           {profile.full_name || "Your Name"}
         </h1>
-        {contactParts.length > 0 && (
-          <p className="mt-1 text-[10pt]">{contactParts.join("  |  ")}</p>
-        )}
+        {contactParts.length > 0 && <p className="mt-1 text-[10pt]">{contactParts.join("  |  ")}</p>}
         {secondaryParts.length > 0 && (
           <p className="text-[9.5pt] text-black/80">{secondaryParts.join("  |  ")}</p>
         )}
       </header>
 
       {resume.summary && (
-        <Section title="Summary">
-          <p>{resume.summary}</p>
-        </Section>
+        <>
+          <SectionHeader title="Summary" />
+          <div data-pdf-block className="text-[10pt] leading-snug text-black">
+            <p>{resume.summary}</p>
+          </div>
+        </>
       )}
 
       {Object.keys(skillGroups).length > 0 && (
-        <Section title="Technical Skills">
-          <ul className="space-y-1">
-            {Object.entries(skillGroups).map(([cat, list]) => (
-              <li key={cat}>
-                <span className="font-bold">{cat}:</span> {list.join(", ")}
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <>
+          <SectionHeader title="Technical Skills" />
+          <div data-pdf-block className="text-[10pt] leading-snug">
+            <ul className="space-y-1">
+              {Object.entries(skillGroups).map(([cat, list]) => (
+                <li key={cat}>
+                  <span className="font-bold">{cat}:</span> {list.join(", ")}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
       )}
 
       {experience.length > 0 && (
-        <Section title="Professional Experience">
+        <>
+          <SectionHeader title="Professional Experience" />
           {experience.map((e) => (
-            <div key={e.id}>
+            <div key={e.id} data-pdf-block className="text-[10pt] leading-snug mb-2">
               <div className="flex justify-between">
-                <div className="font-bold">{e.company || "Company"}{e.location ? ` — ${e.location}` : ""}</div>
+                <div className="font-bold">
+                  <span data-pdf-company>{e.company || "Company"}</span>
+                  {e.location ? ` — ${e.location}` : ""}
+                </div>
                 <div>{fmtRange(e.start_date, e.end_date, e.is_current)}</div>
               </div>
               {e.role && <div className="italic">{e.role}</div>}
@@ -92,13 +97,14 @@ export const ResumePreview = forwardRef<HTMLDivElement, Props>(({ data }, ref) =
               )}
             </div>
           ))}
-        </Section>
+        </>
       )}
 
       {projects.length > 0 && (
-        <Section title="Projects">
+        <>
+          <SectionHeader title="Projects" />
           {projects.map((p) => (
-            <div key={p.id}>
+            <div key={p.id} data-pdf-block className="text-[10pt] leading-snug mb-2">
               <div className="flex justify-between">
                 <div>
                   <span className="font-bold">{p.name || "Project"}</span>
@@ -115,13 +121,14 @@ export const ResumePreview = forwardRef<HTMLDivElement, Props>(({ data }, ref) =
               )}
             </div>
           ))}
-        </Section>
+        </>
       )}
 
       {achievements.length > 0 && (
-        <Section title="Achievements">
+        <>
+          <SectionHeader title="Achievements" />
           {achievements.map((a) => (
-            <div key={a.id}>
+            <div key={a.id} data-pdf-block className="text-[10pt] leading-snug mb-2">
               <div className="flex justify-between">
                 <div className="font-bold">
                   {a.title || "Achievement"}
@@ -138,13 +145,14 @@ export const ResumePreview = forwardRef<HTMLDivElement, Props>(({ data }, ref) =
               )}
             </div>
           ))}
-        </Section>
+        </>
       )}
 
       {education.length > 0 && (
-        <Section title="Education">
+        <>
+          <SectionHeader title="Education" />
           {education.map((ed) => (
-            <div key={ed.id}>
+            <div key={ed.id} data-pdf-block className="text-[10pt] leading-snug mb-2">
               <div className="flex justify-between">
                 <div className="font-bold">{ed.institution || "Institution"}{ed.location ? ` — ${ed.location}` : ""}</div>
                 <div>{[ed.start_year, ed.end_year].filter(Boolean).join(" – ")}</div>
@@ -152,7 +160,7 @@ export const ResumePreview = forwardRef<HTMLDivElement, Props>(({ data }, ref) =
               <div>{[ed.degree, ed.field].filter(Boolean).join(", ")}</div>
             </div>
           ))}
-        </Section>
+        </>
       )}
     </div>
   );
