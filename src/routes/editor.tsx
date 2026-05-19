@@ -75,13 +75,7 @@ function EditorPage() {
             <Link to="/preview">
               <Button variant="outline" size="sm"><Eye className="h-4 w-4 mr-1" /> Preview</Button>
             </Link>
-            <Button size="sm" onClick={async () => {
-              if (!previewRef.current) return;
-              toast.promise(
-                exportResumePdf(previewRef.current, data.profile.full_name || "Resume", data.resume.id, user.id),
-                { loading: "Generating PDF...", success: "Resume downloaded", error: "Export failed" }
-              );
-            }}>
+            <Button size="sm" onClick={() => setExportOpen(true)}>
               <Download className="h-4 w-4 mr-1" /> Export PDF
             </Button>
             <Button variant="ghost" size="sm" onClick={async () => { await signOut(); navigate({ to: "/auth" }); }}>
