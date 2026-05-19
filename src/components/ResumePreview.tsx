@@ -11,9 +11,9 @@ const fmtRange = (s?: string | null, e?: string | null, current?: boolean) => {
 };
 
 const SectionHeader = ({ title }: { title: string }) => (
-  <div data-pdf-block className="mt-4">
+  <div data-pdf-block className="mt-4 mb-2">
     <h2 className="text-[11pt] font-bold uppercase tracking-wider text-black">{title}</h2>
-    <hr className="border-t border-black/70 mb-2" />
+    <div style={{ height: "1.5px", backgroundColor: "#000", marginTop: "2px" }} />
   </div>
 );
 

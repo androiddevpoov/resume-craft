@@ -17,11 +17,11 @@ const CONTENT_H_MM = A4_H_MM - MARGIN_MM * 2;
 function applyMask(root: HTMLElement, company: string, label: string): Array<() => void> {
   const restorers: Array<() => void> = [];
   const needle = company.trim().toLowerCase();
-  if (!needle) return restorers;
   const nodes = root.querySelectorAll<HTMLElement>("[data-pdf-company]");
   nodes.forEach((n) => {
     const original = n.textContent ?? "";
-    if (original.toLowerCase().includes(needle)) {
+    // If a specific company is provided, only mask matches; otherwise mask all companies.
+    if (!needle || original.toLowerCase().includes(needle)) {
       n.textContent = label;
       restorers.push(() => { n.textContent = original; });
     }
@@ -37,8 +37,8 @@ export async function exportResumePdf(
   options?: ExportOptions,
 ) {
   const restorers =
-    options?.mask && options.companyToMask
-      ? applyMask(el, options.companyToMask, options.maskLabel || "[Confidential]")
+    options?.mask
+      ? applyMask(el, options.companyToMask || "", options.maskLabel || "[Confidential]")
       : [];
 
   try {

@@ -29,7 +29,7 @@ export function ExportDialog({ open, onOpenChange, defaultCompany = "", companyS
         </DialogHeader>
         <div className="space-y-4 py-2">
           <div>
-            <Label className="text-sm">Company name</Label>
+            <Label className="text-sm">Company name (optional)</Label>
             <Input
               list="company-suggestions"
               placeholder="e.g. Acme Corp"
@@ -39,14 +39,14 @@ export function ExportDialog({ open, onOpenChange, defaultCompany = "", companyS
             <datalist id="company-suggestions">
               {companySuggestions.filter(Boolean).map((c) => <option key={c} value={c} />)}
             </datalist>
-            <p className="text-xs text-muted-foreground mt-1">Leave blank to skip masking.</p>
+            <p className="text-xs text-muted-foreground mt-1">If provided, only this company is masked. Otherwise all companies are masked.</p>
           </div>
           <div className="flex items-center justify-between rounded-md border p-3">
             <div>
               <div className="text-sm font-medium">Mark as confidential</div>
-              <div className="text-xs text-muted-foreground">Replaces the company name with “[Confidential]” in the PDF only.</div>
+              <div className="text-xs text-muted-foreground">Replaces company name(s) with “[Confidential]” in the PDF only.</div>
             </div>
-            <Switch checked={mask} onCheckedChange={setMask} disabled={!company.trim()} />
+            <Switch checked={mask} onCheckedChange={setMask} />
           </div>
         </div>
         <DialogFooter>
