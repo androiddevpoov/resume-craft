@@ -11,6 +11,7 @@ import { loadFullResume, atsChecks, type FullResume } from "@/lib/resume";
 import { SAMPLE } from "@/lib/sample";
 import { ResumePreview } from "@/components/ResumePreview";
 import { exportResumePdf } from "@/lib/pdf";
+import { ExportDialog } from "@/components/ExportDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
